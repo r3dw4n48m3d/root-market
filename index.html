@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="RootMarket - a minimal marketplace for hacking, security and dev courses." />
+    <meta name="theme-color" content="#050806" />
+    <title>RootMarket | root@market:~# learn --hack</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050806'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='18' font-weight='bold' fill='%2300ff9c'%3E%3E_%3C/text%3E%3C/svg%3E" />
+    <style>
+:root {
+  --bg: #050806;
+  --bg-2: #0a0f0c;
+  --panel: #0d130f;
+  --line: #1a2a21;
+  --text: #cfe8da;
+  --muted: #6f8a7a;
+  --accent: #00ff9c;
+  --accent-dim: #00b36e;
+  --warn: #ffd166;
+  --radius: 6px;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-image:
+    linear-gradient(rgba(0,255,156,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,156,.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+::selection { background: var(--accent); color: #000; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+main { flex: 1; }
+.container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.accent { color: var(--accent); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Nav ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(5, 8, 6, .88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.nav__inner { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+.logo { font-weight: 700; font-size: 18px; color: #fff; letter-spacing: -.5px; }
+.logo:hover { text-decoration: none; }
+.logo__prompt { color: var(--accent); margin-right: 8px; }
+.logo__accent { color: var(--accent); }
+.nav__links { display: flex; align-items: center; gap: 22px; }
+.nav__links a:not(.btn) { color: var(--muted); font-size: 14px; }
+.nav__links a:not(.btn):hover,
+.nav__links a.active { color: var(--accent); text-decoration: none; }
+.nav__toggle {
+  display: none; background: none; border: 1px solid var(--line); color: var(--accent);
+  font-family: var(--mono); padding: 6px 10px; border-radius: var(--radius); cursor: pointer;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--mono); font-size: 14px; font-weight: 700;
+  padding: 11px 20px; border-radius: var(--radius);
+  background: var(--accent); color: #00160d; border: 1px solid var(--accent);
+  cursor: pointer; transition: all .15s ease; text-decoration: none;
+}
+.btn:hover { background: transparent; color: var(--accent); text-decoration: none; box-shadow: 0 0 18px rgba(0,255,156,.25); }
+.btn--ghost { background: transparent; color: var(--accent); }
+.btn--ghost:hover { background: var(--accent); color: #00160d; }
+.btn--sm { padding: 6px 14px; font-size: 13px; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.hero__cover { position: absolute; inset: 0; background: #050806 url("images/cover.jpg") center / cover no-repeat; opacity: 1; background-position: 70% center; }
+.hero__cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,8,6,.9) 0%, rgba(5,8,6,.6) 40%, rgba(5,8,6,0) 75%); }
+.load-error { max-width: 640px; margin: 80px auto; padding: 26px; border: 1px dashed var(--warn); border-radius: 8px; color: var(--muted); }
+.load-error b { color: var(--warn); display: block; font-size: 18px; margin-bottom: 8px; }
+.load-error code { color: var(--accent); }
+#matrix { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .12; pointer-events: none; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 85%);
+}
+.hero__inner { position: relative; z-index: 2; padding: 90px 20px 80px; display: grid; gap: 40px; align-items: center; min-height: 520px; }
+.hero h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.1; color: #fff; letter-spacing: -1.5px; }
+.hero h1 span { color: var(--accent); text-shadow: 0 0 24px rgba(0,255,156,.45); }
+.hero p { margin: 20px 0 30px; color: var(--muted); max-width: 520px; }
+.hero__cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.cursor { display: inline-block; width: .55em; height: 1em; background: var(--accent); vertical-align: -0.12em; margin-left: 4px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- Stats ---------- */
+.stats { border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.stats__grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 26px 10px; text-align: center; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: 28px; color: var(--accent); }
+.stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ---------- Sections ---------- */
+.section { padding: 70px 0 10px; }
+.section:last-of-type { padding-bottom: 70px; }
+.section__head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.section__title { font-size: 24px; color: #fff; letter-spacing: -.5px; }
+.section__title::before { content: "# "; color: var(--accent); }
+.section__sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+/* ---------- Cards ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.card:hover { border-color: var(--accent-dim); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,255,156,.08); }
+.card__media { position: relative; aspect-ratio: 16 / 9; background: #070c09; overflow: hidden; border-bottom: 1px solid var(--line); }
+.card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,19,15,.72) 0%, transparent 50%); pointer-events: none; }
+.card__img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.88) contrast(1.06); transition: transform .35s ease, filter .35s ease; }
+.card:hover .card__img { transform: scale(1.05); filter: brightness(1) contrast(1.08); }
+.card__badge { position: absolute; top: 10px; right: 10px; z-index: 2; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.card__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 11px; flex: 1; }
+.card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); border: 1px solid var(--accent-dim); padding: 1px 8px; border-radius: 3px; }
+.tag--new { color: #000; background: var(--warn); border-color: var(--warn); font-weight: 700; }
+.card h3 { font-size: 16px; line-height: 1.35; color: #fff; }
+.card p { color: var(--muted); font-size: 13px; flex: 1; }
+.card__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.card__meta .star { color: var(--warn); }
+.card__foot { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px dashed var(--line); }
+.price { font-size: 20px; font-weight: 700; color: var(--accent); }
+.level { font-size: 11px; }
+.level--Beginner { color: #5eead4; }
+.level--Intermediate { color: var(--warn); }
+.level--Advanced { color: #ff6b81; }
+
+/* ---------- Features ---------- */
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.feature { border: 1px solid var(--line); border-radius: 8px; padding: 22px; background: var(--panel); }
+.feature .ico { font-size: 22px; color: var(--accent); margin-bottom: 10px; display: block; }
+.feature h3 { color: #fff; font-size: 16px; margin-bottom: 6px; }
+.feature p { color: var(--muted); font-size: 13px; }
+
+/* ---------- Reviews ---------- */
+.review { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.review .stars { color: var(--warn); letter-spacing: 2px; font-size: 14px; }
+.review q { quotes: none; color: var(--text); font-size: 14px; flex: 1; }
+.review q::before { content: "\"" }
+.review q::after { content: "\"" }
+.review footer { font-size: 12px; color: var(--muted); }
+.review footer b { color: var(--accent); }
+
+/* ---------- Steps ---------- */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; counter-reset: s; }
+.step { border: 1px dashed var(--line); border-radius: 8px; padding: 22px; counter-increment: s; }
+.step::before { content: "0" counter(s); display: block; font-size: 30px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.step h3 { color: #fff; font-size: 16px; }
+.step p { color: var(--muted); font-size: 13px; }
+
+/* ---------- CTA ---------- */
+.cta { margin: 70px 0; text-align: center; padding: 50px 20px; border: 1px solid var(--accent-dim); border-radius: 10px; background: radial-gradient(circle at 50% 0%, rgba(0,255,156,.1), transparent 70%), var(--panel); }
+.cta h2 { color: #fff; font-size: 28px; margin-bottom: 10px; }
+.cta p { color: var(--muted); margin-bottom: 22px; }
+
+/* ---------- Courses page ---------- */
+.page-head { padding: 50px 0 24px; }
+.page-head h1 { font-size: 32px; color: #fff; letter-spacing: -1px; }
+.page-head h1 span { color: var(--accent); }
+
+.toolbar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; margin-bottom: 14px; }
+.field { position: relative; }
+.field .pfx { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); pointer-events: none; }
+input[type="search"], select {
+  width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--radius); font-family: var(--mono); font-size: 14px; padding: 11px 14px; appearance: none; -webkit-appearance: none;
+}
+input[type="search"] { padding-left: 34px; }
+input[type="search"]::placeholder { color: #43594c; }
+input[type="search"]:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,255,156,.12); }
+select { padding-right: 34px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+select option { background: #0d130f; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.chip { font-family: var(--mono); font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; transition: all .15s; }
+.chip:hover { color: var(--accent); border-color: var(--accent-dim); }
+.chip.active { background: var(--accent); color: #00160d; border-color: var(--accent); font-weight: 700; }
+
+.result-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+.link-btn { background: none; border: 0; color: var(--accent); font-family: var(--mono); font-size: 13px; cursor: pointer; text-decoration: underline; }
+
+.empty { text-align: center; padding: 60px 20px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.empty b { display: block; color: var(--accent); font-size: 18px; margin-bottom: 6px; }
+
+.pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 40px 0 70px; }
+.pagination button {
+  min-width: 40px; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 14px;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; transition: all .15s;
+}
+.pagination button:hover:not(:disabled):not(.active) { border-color: var(--accent); color: var(--accent); }
+.pagination button.active { background: var(--accent); color: #00160d; border-color: var(--accent); font-weight: 700; }
+.pagination button:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------- Footer ---------- */
+.footer { border-top: 1px solid var(--line); background: var(--bg-2); padding: 30px 0; }
+.footer__inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.footer p + p { margin-top: 2px; }
+
+.fade-in { animation: fade .35s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .hero__inner { padding: 60px 20px 50px; min-height: 0; }
+  .hero__cover::after { background: rgba(5,8,6,.72); }
+  .toolbar { grid-template-columns: 1fr 1fr; }
+  .toolbar .field:first-child { grid-column: 1 / -1; }
+  .stats__grid { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 720px) {
+  .nav__toggle { display: block; }
+  .nav__links {
+    display: none; position: absolute; top: 62px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
+    background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 20px 16px;
+  }
+  .nav__links.open { display: flex; }
+  .nav__links a { padding: 10px 0; }
+  .nav__links .btn { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+</style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="container nav__inner">
+        <a href="#/" class="logo" aria-label="RootMarket home">
+          <span class="logo__prompt">&gt;_</span>Root<span class="logo__accent">Market</span>
+        </a>
+        <button class="nav__toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">[ menu ]</button>
+        <nav class="nav__links" id="navLinks">
+          <a href="#/" data-route="home">~/home</a>
+          <a href="#/courses" data-route="courses">~/courses</a>
+          <a href="#/#reviews" data-scroll="reviews">~/reviews</a>
+          <a href="#/#how" data-scroll="how">~/how-to-buy</a>
+          <a class="btn btn--sm" href="https://t.me/hello_alone_bot" target="_blank" rel="noopener noreferrer">Telegram</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div>
+          <div class="logo"><span class="logo__prompt">&gt;_</span>Root<span class="logo__accent">Market</span></div>
+          <p class="muted small">Learn offensive &amp; defensive skills. Legally. Ethically.</p>
+        </div>
+        <div class="small muted">
+          <p>Orders are handled on Telegram: <a href="https://t.me/hello_alone_bot" target="_blank" rel="noopener noreferrer">@hello_alone_bot</a></p>
+          <p>&copy; <span id="year"></span> RootMarket. For educational use only.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+(function () {
+"use strict";
+const TELEGRAM_BOT = "hello_alone_bot";
+
+// Courses live in courses.json (same folder as index.html).
+// Add a new object there and it shows up automatically.
+const COURSES_URL = "courses.json";
+let COURSES = [];
+let CATEGORIES = [];
+
+function fallbackCover(category, id) {
+  const label = String(category || "COURSE").toUpperCase().replace(/[^A-Z0-9 +&-]/g, "").slice(0, 18);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'>
+    <defs>
+      <pattern id='g' width='32' height='32' patternUnits='userSpaceOnUse'>
+        <path d='M32 0H0V32' fill='none' stroke='#00ff9c' stroke-opacity='.09'/>
+      </pattern>
+    </defs>
+    <rect width='640' height='360' fill='#060b08'/>
+    <rect width='640' height='360' fill='url(#g)'/>
+    <rect x='24' y='24' width='592' height='312' rx='8' fill='#0a120d' stroke='#1a2a21'/>
+    <text x='48' y='74' font-family='monospace' font-size='16' fill='#6f8a7a'>root@market:~/courses#</text>
+    <text x='48' y='190' font-family='monospace' font-weight='bold' font-size='36' fill='#00ff9c'>&gt;_ ${label}</text>
+    <text x='48' y='306' font-family='monospace' font-size='15' fill='#6f8a7a'>module // #${String(id).padStart(2, "0")}</text>
+  </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function normalizeCourse(c, i) {
+  const id = c.id != null ? c.id : i + 1;
+  const category = String(c.category || "Other");
+  const rawImg = String(c.image || c.cover || c.thumbnail || "").trim();
+  const fallback = fallbackCover(category, id);
+  return {
+    id,
+    slug: c.slug || "course_" + id,
+    title: String(c.title || "Untitled course"),
+    category,
+    level: LEVELS.includes(c.level) ? c.level : "Beginner",
+    price: Number(c.price) || 0,
+    rating: Number(c.rating) || 0,
+    hours: Number(c.hours) || 0,
+    students: Number(c.students) || 0,
+    desc: String(c.description || c.desc || ""),
+    image: rawImg || fallback,
+    fallback,
+    featured: !!c.featured,
+    isNew: !!(c.new || c.isNew),
+  };
+}
+
+async function loadCourses() {
+  const res = await fetch(COURSES_URL, { cache: "no-cache" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("courses.json must be an array");
+  COURSES = data.map(normalizeCourse);
+  CATEGORIES = [...new Set(COURSES.map((c) => c.category))].sort();
+}
+const LEVELS = ["Beginner", "Intermediate", "Advanced"];
+
+const REVIEWS = [
+  { name: "n0va_", role: "Junior Pentester", text: "Clean, no fluff. The Linux privesc course got me my first real finding in a client test.", stars: 5 },
+  { name: "zer0cool", role: "CTF Player", text: "Bought three courses in one chat. Telegram checkout took less than five minutes.", stars: 5 },
+  { name: "kernel_panic", role: "SOC Analyst", text: "Threat hunting content is practical and up to date. Worth every dollar.", stars: 5 },
+  { name: "ghost_ptr", role: "Bug Bounty Hunter", text: "Bug Bounty Bootcamp paid for itself with my first valid report.", stars: 5 },
+  { name: "sudo_sam", role: "DevOps Engineer", text: "Docker & K8s security finally made RBAC click for me. Straight to the point.", stars: 4 },
+  { name: "rootless", role: "Student", text: "Easy to browse, honest prices, and the beginner paths are actually beginner-friendly.", stars: 5 },
+];
+
+function telegramLink(course) {
+  return `https://t.me/${TELEGRAM_BOT}?start=${course.slug}`;
+}
+
+
+
+const PER_PAGE = 15;
+const app = document.getElementById("app");
+const navLinks = document.getElementById("navLinks");
+const navToggle = document.getElementById("navToggle");
+
+let stopMatrix = null;
+let pendingScroll = null;
+
+const state = { q: "", cat: "All", level: "All", sort: "featured", page: 1 };
+
+/* ---------- helpers ---------- */
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const stars = (n) => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+
+function courseCard(c) {
+  return `
+    <article class="card fade-in">
+      <div class="card__media">
+        <img class="card__img" src="${esc(c.image)}" data-fallback="${esc(c.fallback)}" alt="${esc(c.title)}" loading="lazy" />
+        ${c.isNew ? '<span class="tag tag--new card__badge">NEW</span>' : ""}
+      </div>
+      <div class="card__body">
+        <div class="card__top">
+          <span class="tag">${esc(c.category)}</span>
+          <span class="level level--${c.level}">${c.level}</span>
+        </div>
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.desc)}</p>
+        <div class="card__meta">
+          <span><span class="star">★</span> ${c.rating.toFixed(1)}</span>
+          <span>${c.hours}h</span>
+          <span>${c.students.toLocaleString()} students</span>
+        </div>
+        <div class="card__foot">
+          <span class="price">$${c.price}</span>
+          <a class="btn btn--sm" href="${telegramLink(c)}" target="_blank" rel="noopener noreferrer"
+             aria-label="Buy ${esc(c.title)} on Telegram">Buy now &rarr;</a>
+        </div>
+      </div>
+    </article>`;
+}
+
+function cleanup() {
+  if (stopMatrix) stopMatrix();
+  stopMatrix = null;
+}
+
+/* ---------- Home ---------- */
+function homeView() {
+  const featured = COURSES.filter((c) => c.featured);
+  const newest = [...COURSES].filter((c) => c.isNew).sort((a, b) => b.id - a.id).slice(0, 4);
+
+  app.innerHTML = `
+    <section class="hero">
+      <div class="hero__cover" aria-hidden="true"></div>
+      <canvas id="matrix" aria-hidden="true"></canvas>
+      <div class="container hero__inner">
+        <div>
+          <h1>Learn to <span>hack</span>.<br>Build to <span>defend</span><i class="cursor"></i></h1>
+          <p>RootMarket is a minimal marketplace for hands-on hacking, security and developer courses. Pick a course, message us on Telegram, start learning.</p>
+          <div class="hero__cta">
+            <a class="btn" href="#/courses">Browse courses</a>
+            <a class="btn btn--ghost" href="https://t.me/${TELEGRAM_BOT}" target="_blank" rel="noopener noreferrer">Chat on Telegram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="container stats__grid">
+        <div class="stat"><b>${COURSES.length}+</b><span>Courses</span></div>
+        <div class="stat"><b>${CATEGORIES.length}</b><span>Categories</span></div>
+        <div class="stat"><b>12k+</b><span>Students</span></div>
+        <div class="stat"><b>4.7</b><span>Avg rating</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <div><h2 class="section__title">Selected courses</h2><p class="section__sub">Hand-picked, top-rated by our students.</p></div>
+          <a href="#/courses">view all &rarr;</a>
+        </div>
+        <div class="grid">${featured.map(courseCard).join("")}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <div><h2 class="section__title">New courses</h2><p class="section__sub">Fresh drops. Just released.</p></div>
+          <a href="#/courses" data-newest>see newest &rarr;</a>
+        </div>
+        <div class="grid">${newest.map(courseCard).join("")}</div>
+      </div>
+    </section>
+
+    <section class="section" id="pro">
+      <div class="container">
+        <div class="section__head">
+          <div><h2 class="section__title">Pro stuff</h2><p class="section__sub">What you get with every course.</p></div>
+        </div>
+        <div class="features">
+          <div class="feature"><span class="ico">&gt;_</span><h3>Hands-on labs</h3><p>Practice on real targets in safe, legal environments. No theory-only content.</p></div>
+          <div class="feature"><span class="ico">[#]</span><h3>Industry workflows</h3><p>Learn the methods used by pentesters, red teams and defenders day to day.</p></div>
+          <div class="feature"><span class="ico">{ }</span><h3>Lifetime updates</h3><p>Courses evolve with the threat landscape. Updates are always included.</p></div>
+          <div class="feature"><span class="ico">@</span><h3>Direct support</h3><p>Stuck? Ask for help in the same Telegram chat you bought from.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reviews">
+      <div class="container">
+        <div class="section__head">
+          <div><h2 class="section__title">Reviews</h2><p class="section__sub">What the community says.</p></div>
+        </div>
+        <div class="grid">
+          ${REVIEWS.map(
+            (r) => `
+            <div class="review">
+              <div class="stars" aria-label="${r.stars} out of 5">${stars(r.stars)}</div>
+              <q>${esc(r.text)}</q>
+              <footer><b>@${esc(r.name)}</b> &middot; ${esc(r.role)}</footer>
+            </div>`
+          ).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section__head">
+          <div><h2 class="section__title">How to buy</h2><p class="section__sub">Three steps. Zero friction.</p></div>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>Pick a course</h3><p>Browse, search and filter the catalog to find what you need.</p></div>
+          <div class="step"><h3>Click "Buy now"</h3><p>You'll be redirected to <a href="https://t.me/${TELEGRAM_BOT}" target="_blank" rel="noopener noreferrer">@${TELEGRAM_BOT}</a> on Telegram.</p></div>
+          <div class="step"><h3>Get access</h3><p>Complete the order in chat and receive your course right away.</p></div>
+        </div>
+
+        <div class="cta">
+          <h2>Ready to get root?</h2>
+          <p>Explore the full catalog and start your next skill today.</p>
+          <a class="btn" href="#/courses">$ ls courses/</a>
+        </div>
+      </div>
+    </section>`;
+
+  // "see newest" link → courses sorted by newest
+  app.querySelector("[data-newest]").addEventListener("click", () => {
+    Object.assign(state, { q: "", cat: "All", level: "All", sort: "newest", page: 1 });
+  });
+
+  startMatrix(document.getElementById("matrix"));
+}
+
+function startMatrix(canvas) {
+  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = canvas.getContext("2d");
+  const chars = "01アイウエオカキクケコ{}[]<>/\\#$%&*+=";
+  const size = 16;
+  let cols, drops, raf, last = 0;
+
+  const resize = () => {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    cols = Math.ceil(canvas.width / size);
+    drops = Array.from({ length: cols }, () => Math.random() * -50);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const draw = (t) => {
+    raf = requestAnimationFrame(draw);
+    if (t - last < 60) return;
+    last = t;
+    ctx.fillStyle = "rgba(5, 8, 6, 0.12)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#00ff9c";
+    ctx.font = size + "px monospace";
+    for (let i = 0; i < cols; i++) {
+      ctx.fillText(chars[(Math.random() * chars.length) | 0], i * size, drops[i] * size);
+      if (drops[i] * size > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  };
+  raf = requestAnimationFrame(draw);
+  stopMatrix = () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("resize", resize);
+  };
+}
+
+/* ---------- Courses ---------- */
+function filterCourses() {
+  const q = state.q.trim().toLowerCase();
+  let list = COURSES.filter((c) => {
+    if (state.cat !== "All" && c.category !== state.cat) return false;
+    if (state.level !== "All" && c.level !== state.level) return false;
+    if (!q) return true;
+    return [c.title, c.category, c.level, c.desc].join(" ").toLowerCase().includes(q);
+  });
+
+  const sorters = {
+    featured: (a, b) => Number(b.featured) - Number(a.featured) || b.rating - a.rating || a.id - b.id,
+    newest: (a, b) => b.id - a.id,
+    rating: (a, b) => b.rating - a.rating || b.students - a.students,
+    popular: (a, b) => b.students - a.students,
+    "price-asc": (a, b) => a.price - b.price,
+    "price-desc": (a, b) => b.price - a.price,
+    title: (a, b) => a.title.localeCompare(b.title),
+  };
+  return list.sort(sorters[state.sort]);
+}
+
+function coursesView() {
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
+
+  app.innerHTML = `
+    <div class="container">
+      <div class="page-head fade-in">
+        <h1><span>$</span> ls ./courses</h1>
+        <p class="muted small">Search, filter and pick your next skill. Buying redirects to Telegram.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="field">
+          <span class="pfx">&gt;</span>
+          <input type="search" id="q" placeholder="grep courses... (e.g. linux, sql, malware)" value="${esc(state.q)}" aria-label="Search courses" autocomplete="off" />
+        </div>
+        <select id="level" aria-label="Filter by level">
+          ${opt("All", "All levels", state.level)}${LEVELS.map((l) => opt(l, l, state.level)).join("")}
+        </select>
+        <select id="sort" aria-label="Sort courses">
+          ${[["featured", "Sort: Featured"], ["newest", "Sort: Newest"], ["rating", "Sort: Top rated"], ["popular", "Sort: Most popular"], ["price-asc", "Price: Low → High"], ["price-desc", "Price: High → Low"], ["title", "Title: A → Z"]]
+            .map(([v, l]) => opt(v, l, state.sort)).join("")}
+        </select>
+      </div>
+
+      <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+      <div class="result-bar"><span id="count"></span><button class="link-btn" id="reset" hidden>reset filters</button></div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <nav class="pagination" id="pager" aria-label="Pagination"></nav>
+    </div>`;
+
+  const $ = (id) => document.getElementById(id);
+
+  $("q").addEventListener("input", (e) => { state.q = e.target.value; state.page = 1; update(); });
+  $("level").addEventListener("change", (e) => { state.level = e.target.value; state.page = 1; update(); });
+  $("sort").addEventListener("change", (e) => { state.sort = e.target.value; state.page = 1; update(); });
+  $("reset").addEventListener("click", () => {
+    Object.assign(state, { q: "", cat: "All", level: "All", sort: "featured", page: 1 });
+    $("q").value = ""; $("level").value = "All"; $("sort").value = "featured";
+    update();
+  });
+  $("chips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    state.cat = b.dataset.cat; state.page = 1; update();
+  });
+  $("pager").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-page]");
+    if (!b || b.disabled) return;
+    state.page = Number(b.dataset.page);
+    update();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  function update() {
+    const list = filterCourses();
+    const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * PER_PAGE;
+    const slice = list.slice(start, start + PER_PAGE);
+
+    $("chips").innerHTML = ["All", ...CATEGORIES]
+      .map((c) => `<button class="chip${state.cat === c ? " active" : ""}" data-cat="${esc(c)}" aria-pressed="${state.cat === c}">${esc(c)}</button>`)
+      .join("");
+
+    $("count").textContent = list.length
+      ? `Showing ${start + 1}-${start + slice.length} of ${list.length} courses`
+      : "0 courses found";
+    $("reset").hidden = !(state.q || state.cat !== "All" || state.level !== "All" || state.sort !== "featured");
+
+    $("grid").innerHTML = list.length
+      ? slice.map(courseCard).join("")
+      : `<div class="empty" style="grid-column:1/-1"><b>404: no courses found</b>Try a different keyword or reset the filters.</div>`;
+
+    $("pager").innerHTML = pages > 1 ? pagerHTML(state.page, pages) : "";
+  }
+
+  update();
+}
+
+function pagerHTML(cur, total) {
+  const nums = [];
+  for (let p = 1; p <= total; p++) {
+    if (p === 1 || p === total || Math.abs(p - cur) <= 1) nums.push(p);
+    else if (nums[nums.length - 1] !== "…") nums.push("…");
+  }
+  return `
+    <button data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous page">&larr; Prev</button>
+    ${nums
+      .map((n) =>
+        n === "…"
+          ? '<button disabled>…</button>'
+          : `<button data-page="${n}" class="${n === cur ? "active" : ""}" ${n === cur ? 'aria-current="page"' : ""}>${n}</button>`
+      )
+      .join("")}
+    <button data-page="${cur + 1}" ${cur === total ? "disabled" : ""} aria-label="Next page">Next &rarr;</button>`;
+}
+
+/* ---------- Router ---------- */
+function currentRoute() {
+  const path = (location.hash.replace(/^#/, "").split("#")[0] || "/").replace(/\/+$/, "") || "/";
+  return path === "/courses" ? "courses" : "home";
+}
+
+function render() {
+  cleanup();
+  const route = currentRoute();
+  route === "courses" ? coursesView() : homeView();
+
+  navLinks.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("active", a.dataset.route === route));
+  navLinks.classList.remove("open");
+  navToggle.setAttribute("aria-expanded", "false");
+  document.title = route === "courses" ? "Courses | RootMarket" : "RootMarket | root@market:~# learn --hack";
+
+  if (pendingScroll && route === "home") {
+    const id = pendingScroll;
+    pendingScroll = null;
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+
+window.addEventListener("hashchange", () => { if (COURSES.length) render(); });
+
+navLinks.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-scroll]");
+  if (!a) return;
+  e.preventDefault();
+  const id = a.dataset.scroll;
+  if (currentRoute() === "home") {
+    document.getElementById(id)?.scrollIntoView();
+    navLinks.classList.remove("open");
+  } else {
+    pendingScroll = id;
+    location.hash = "#/";
+  }
+});
+
+navToggle.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  navToggle.setAttribute("aria-expanded", String(open));
+});
+
+app.addEventListener(
+  "error",
+  (e) => {
+    const img = e.target;
+    if (img && img.classList && img.classList.contains("card__img") && img.dataset.fallback && img.src !== img.dataset.fallback) {
+      img.src = img.dataset.fallback;
+    }
+  },
+  true
+);
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+app.innerHTML = '<div class="container"><p class="muted" style="padding:80px 0">$ loading courses.json<i class="cursor"></i></p></div>';
+loadCourses()
+  .then(render)
+  .catch((err) => {
+    app.innerHTML = `
+      <div class="container"><div class="load-error">
+        <b>[!] Could not load courses.json</b>
+        <p>${esc(err.message)}. Browsers block loading JSON from <code>file://</code>.
+        Serve the folder with a local server, e.g. <code>python3 -m http.server</code>,
+        then open <code>http://localhost:8000</code>. Make sure <code>courses.json</code> sits next to <code>index.html</code>.</p>
+      </div></div>`;
+  });
+
+})();
+</script>
+  </body>
+</html>
